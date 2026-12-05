@@ -32,10 +32,6 @@ export function renderNav(): string {
   return `
     <nav class="main-nav">
       <div class="nav-left">
-        <picture>
-          <source srcset="${import.meta.env.BASE_URL}logo.webp" type="image/webp" />
-          <img src="${import.meta.env.BASE_URL}logo.png" alt="${t('app.title')}" class="nav-logo" />
-        </picture>
         <button class="nav-link ${currentScreen === 'game' ? 'active' : ''}" id="nav-game">${iconSkull()}<span>${t('nav.game')}</span></button>
         <button class="nav-link ${currentScreen === 'leaderboard' ? 'active' : ''}" id="nav-leaderboard">${iconTrophy()}<span>${t('nav.leaderboard')}</span></button>
         ${
