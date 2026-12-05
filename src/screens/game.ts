@@ -2,7 +2,7 @@ import { createInitialState, checkGuess, advanceRound, saveHighscoreIfNeeded, pr
 import { isLoggedIn, submitScore } from '../api';
 import { t, getLanguage } from '../i18n';
 import { app } from '../render';
-import { renderNav } from '../components/nav';
+import { renderNav, attachNavListeners } from '../components/nav';
 import {
   state,
   isGameOver,
@@ -81,6 +81,7 @@ export function renderGame(): void {
 `;
 
   attachEventListeners();
+  attachNavListeners();
 }
 
 function attachEventListeners(): void {
