@@ -74,8 +74,8 @@ export function renderGame(): void {
         </div>
       </div>
 
-      <div class="score score-left">${t('game.highScore')}: ${state.highscore}</div>
-      <div class="score score-right">${t('game.score')}: ${state.score}</div>
+      <div class="score score-left">${t('game.highScore')}: <span class="score-value">${state.highscore}</span></div>
+      <div class="score score-right">${t('game.score')}: <span class="score-value">${state.score}</span></div>
     </div>
   </div>
 `;
@@ -93,6 +93,24 @@ function attachEventListeners(): void {
   }
 }
 
+/**
+ * Lässt Score bzw. Highscore kurz "aufploppen", wenn sich der Wert erhöht hat.
+ * Wird erst NACH der View-Transition aufgerufen, damit der Effekt nicht
+ * vom Überblenden der Seite verschluckt wird.
+ */
+function animateScoreChanges(prevScore: number, prevHighscore: number): void {
+    const bump = (selector: string, className: string) => {
+        const el = app.querySelector<HTMLElement>(selector);
+        if (!el) return;
+        el.classList.remove('score-bump', 'score-record');
+        void el.offsetWidth; // Reflow, damit die Animation neu startet
+        el.classList.add(className);
+    };
+
+    if (state.score > prevScore) bump('.score-right', 'score-bump');
+    if (state.highscore > prevHighscore) bump('.score-left', 'score-record');
+}
+
 export function handleGuess(guess: 'higher' | 'lower'): void {
   if (isTransitioning) return;
 
@@ -102,7 +120,9 @@ export function handleGuess(guess: 'higher' | 'lower'): void {
   renderGame();
 
   setTimeout(() => {
-    const updateAndRender = () => {
+      const prevScore = state.score;
+      const prevHighscore = state.highscore;
+      const updateAndRender = () => {
       if (wasCorrect) {
         const nextState = advanceRound(state);
         setState(nextState);
@@ -124,11 +144,15 @@ export function handleGuess(guess: 'higher' | 'lower'): void {
       renderGame();
     };
 
-    if (document.startViewTransition) {
-      document.startViewTransition(updateAndRender);
-    } else {
-      updateAndRender();
-    }
+      const playScoreAnimation = () => animateScoreChanges(prevScore, prevHighscore);
+
+      if (document.startViewTransition) {
+          const transition = document.startViewTransition(updateAndRender);
+          transition.finished.then(playScoreAnimation, playScoreAnimation);
+      } else {
+          updateAndRender();
+          playScoreAnimation();
+      }
   }, 800);
 }
 
